@@ -204,6 +204,7 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommeceHelperControllerSP.doConsultarImagensProdutosLista',
   'LoopEcommerceCentroResultadoSP.doConsultar',
   'LoopEcommerceClientesVendedorSP.doAssumirCliente',
+  'LoopEcommerceClientesVendedorSP.doCadastrar',
   'LoopEcommerceClientesVendedorSP.doConsultar',
   'LoopEcommerceConsultaProdutosSP.doConsultar',
   'LoopEcommerceDashboardSP.doConsultarResumo',
