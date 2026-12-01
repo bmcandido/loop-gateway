@@ -217,8 +217,23 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommerceGeocodificacaoSP.doGarantirCoordenadas',
   // PDV embarcado: o Add-on confere sessao, perfil caixa/gerente_loja e o terminal pareado (deviceId).
   'LoopEcommercePdvSP.doContexto',
+  // Pareamento por código: só para apps e add-ons ainda na versão antiga. Remover quando todos atualizarem.
   'LoopEcommercePdvSP.doGerarPareamento',
   'LoopEcommercePdvSP.doParearTerminal',
+  // Terminal escolhido no app (sem código de pareamento) e PIN do gerente nos cancelamentos.
+  'LoopEcommercePdvSP.doTerminais',
+  'LoopEcommercePdvSP.doEscolherTerminal',
+  'LoopEcommercePdvSP.doAutorizarGerente',
+  // Pedido já gravado faturado no caixa da loja (NFC-e ou NF-e conforme o cliente).
+  'LoopEcommercePdvSP.doBuscarPedidos',
+  'LoopEcommercePdvSP.doPedidoParaFaturar',
+  'LoopEcommercePdvSP.doFaturarPedido',
+  // Pix do caixa pelo WhatsApp do LoopHub: o Add-on confere o terminal, aceita só o BR Code da chave Pix da loja e
+  // repassa à mensageria do Hub (LoopHubMensageriaSP.doEnviarMensagem) no mesmo servidor.
+  'LoopEcommercePdvSP.doWhatsappHub',
+  'LoopEcommercePdvSP.doEnviarPixWhatsapp',
+  // Foto do produto no caixa (miniatura, uma chamada por produto).
+  'LoopEcommercePdvSP.doImagemProduto',
   'LoopEcommercePdvSP.doProdutos',
   'LoopEcommercePdvSP.doAbrirCaixa',
   'LoopEcommercePdvSP.doMovimento',
@@ -229,6 +244,17 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommercePdvSP.doResumoCaixa',
   'LoopEcommercePdvSP.doSaudeFiscal',
   'LoopEcommercePdvSP.doReabrirCaixa',
+  // Menu Pagamentos do PDV (contas a pagar pelo caixa): o Add-on confere sessão, perfil, terminal, caixa aberto,
+  // PIN do gerente (alçada da sangria) e idLocal. A foto da nota nunca é enviada: só o QR Code/chave de acesso.
+  'LoopEcommercePdvSP.doPagContexto',
+  'LoopEcommercePdvSP.doPagPesquisar',
+  'LoopEcommercePdvSP.doPagTitulos',
+  'LoopEcommercePdvSP.doPagLerDocumento',
+  'LoopEcommercePdvSP.doPagPagarTitulos',
+  'LoopEcommercePdvSP.doPagLancarDocumento',
+  'LoopEcommercePdvSP.doPagLancamentos',
+  'LoopEcommercePdvSP.doPagSalvarModelo',
+  'LoopEcommercePdvSP.doPagExcluirModelo',
   // E3: caixa do vendedor externo e baixa do título (o Add-on confere vendedor, caixa aberto e idLocal).
   'LoopEcommerceCaixaExternoSP.doCaixa',
   'LoopEcommerceCaixaExternoSP.doAbrirCaixa',
@@ -256,6 +282,25 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommerceTributosPedidoSP.doConsultar',
   // M18: simulação de impostos (nota temporária gravada e excluída pelo Add-on; escopo no Add-on)
   'LoopEcommerceTributosPedidoSP.doSimular',
+  // Abastecimento de Pedidos (fase 1): o Add-on confere sessão (accessToken), vendedor, pedido visível e a ativação
+  // (LoopEcommerce + LoopStok); o LoopStok é chamado por dentro do Sankhya, nunca pelo gateway.
+  'LoopEcommerceAbastecimentoVendedorSP.doSituacao',
+  'LoopEcommerceAbastecimentoVendedorSP.doDisponibilidade',
+  'LoopEcommerceAbastecimentoVendedorSP.doSimular',
+  'LoopEcommerceAbastecimentoVendedorSP.doSolicitar',
+  'LoopEcommerceAbastecimentoVendedorSP.doAcompanhar',
+  'LoopEcommerceAbastecimentoVendedorSP.doStatusPedidos',
+  // Fase 2: cancelar item/solicitação (motivo e chave obrigatórios), pedido alterado, aviso de faturamento e avisos do vendedor.
+  'LoopEcommerceAbastecimentoVendedorSP.doCancelarItem',
+  'LoopEcommerceAbastecimentoVendedorSP.doCancelarSolicitacao',
+  'LoopEcommerceAbastecimentoVendedorSP.doAvisarAlteracao',
+  'LoopEcommerceAbastecimentoVendedorSP.doAvisarFaturamento',
+  'LoopEcommerceAbastecimentoVendedorSP.doAvisos',
+  'LoopEcommerceAbastecimentoVendedorSP.doMarcarAvisosLidos',
+  // Push (FCM) do app do vendedor: registrar/remover o token do aparelho. O Add-on confere a sessão (accessToken) e
+  // só guarda o token com o Abastecimento ativo; o envio é feito pelo job do Add-on, nunca pelo gateway.
+  'LoopEcommercePushSP.doRegistrarToken',
+  'LoopEcommercePushSP.doRemoverToken',
   'LoopEcommerceAgendaSP.doContexto',
   'LoopEcommerceAgendaSP.doConectar',
   'LoopEcommerceAgendaSP.doConcluirConexao',
