@@ -255,6 +255,21 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommercePdvSP.doPagLancamentos',
   'LoopEcommercePdvSP.doPagSalvarModelo',
   'LoopEcommercePdvSP.doPagExcluirModelo',
+  // Venda de balcão e comandas: o Add-on confere sessão, perfil (balcão, caixa ou gerente da loja), empresa de cada
+  // venda e comanda, loja com o balcão ligado e PIN do gerente nos cancelamentos. O cadastro de comandas fica fora.
+  'LoopEcommerceBalcaoSP.doContexto',
+  'LoopEcommerceBalcaoSP.doProdutos',
+  'LoopEcommerceBalcaoSP.doImagemProduto',
+  'LoopEcommerceBalcaoSP.doComandas',
+  'LoopEcommerceBalcaoSP.doVendasDia',
+  'LoopEcommerceBalcaoSP.doAbrir',
+  'LoopEcommerceBalcaoSP.doDetalhe',
+  'LoopEcommerceBalcaoSP.doLancar',
+  'LoopEcommerceBalcaoSP.doCliente',
+  'LoopEcommerceBalcaoSP.doCancelarItem',
+  'LoopEcommerceBalcaoSP.doCancelar',
+  'LoopEcommerceBalcaoSP.doFinalizar',
+  'LoopEcommerceBalcaoSP.doImprimirConta',
   // E3: caixa do vendedor externo e baixa do título (o Add-on confere vendedor, caixa aberto e idLocal).
   'LoopEcommerceCaixaExternoSP.doCaixa',
   'LoopEcommerceCaixaExternoSP.doAbrirCaixa',

@@ -334,3 +334,25 @@ test('Link no fim da venda: só o vendedor logado, empresa e pedido numéricos, 
   assert.equal((await logado('LoopPaymentLinkAppSP.doGerarLinkPedido', dentro.deps, { codEmp: 1, nunota: 10 })).status, 200);
   assert.deepEqual(dentro.chamadas, [{ servico: 'LoopPaymentLinkAppSP.doGerarLinkPedido', modulo: 'loop-link-pagamento' }]);
 });
+
+test('Venda de balcão: só os métodos do contrato, para o usuário do app logado, no Add-on do e-commerce', async () => {
+  const metodos = ['doContexto', 'doProdutos', 'doImagemProduto', 'doComandas', 'doVendasDia', 'doAbrir', 'doDetalhe', 'doLancar',
+    'doCliente', 'doCancelarItem', 'doCancelar', 'doFinalizar', 'doImprimirConta'].map((m) => `LoopEcommerceBalcaoSP.${m}`);
+  for (const s of metodos) {
+    assert.equal(regraDoServico(s)?.acesso, 'VENDEDOR', s);
+    assert.equal(regraDoServico(s)?.modulo, 'loop-b2bb2c', s);
+  }
+  // O cadastro e os QR Codes das comandas são da tela do Sankhya, não do app.
+  for (const s of ['LoopEcommerceBalcaoSP.doExcluir', 'LoopEcommercePdvGestaoSP.doSalvarComanda', 'LoopEcommercePdvGestaoSP.doQrComandas']) {
+    assert.equal(regraDoServico(s), undefined, s);
+  }
+  const { deps, chamadas } = montar(['LoopEcommerce']);
+  assert.equal((await pedir(metodos[0], deps)).status, 401);
+  assert.equal(chamadas.length, 0);
+  const fora = comVendedor(false);
+  assert.equal((await logado(metodos[0], fora.deps, { codEmp: 1 })).status, 403);
+  assert.equal(fora.chamadas.length, 0);
+  const dentro = comVendedor(true);
+  assert.equal((await logado('LoopEcommerceBalcaoSP.doLancar', dentro.deps, { codEmp: 1, idVenda: 1 })).status, 200);
+  assert.deepEqual(dentro.chamadas, [{ servico: 'LoopEcommerceBalcaoSP.doLancar', modulo: 'loop-b2bb2c' }]);
+});
