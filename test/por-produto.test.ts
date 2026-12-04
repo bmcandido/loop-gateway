@@ -124,6 +124,18 @@ test('segredos, telas administrativas e serviços desconhecidos ficam fora até 
   assert.equal(chamadas.length, 0);
 });
 
+test('cancelamentos do app passam só pelos serviços do Add-on, com login de vendedor', async () => {
+  const metodos = ['LoopEcommercePdvSP.doVendasFiscais', 'LoopEcommercePdvSP.doCancelarVenda', 'LoopEcommerceFaturamentoVendedorSP.doCancelarPedido'];
+  for (const s of metodos) {
+    assert.equal((await logado(s, comVendedor(true).deps, { codEmp: 1 })).status, 200, s);
+    assert.equal((await logado(s, comVendedor(false).deps, { codEmp: 1 })).status, 403, s);
+    assert.equal((await pedir(s, montar(['LoopEcommerce']).deps)).status, 401, s);
+  }
+  for (const s of ['CACSP.cancelarNota', 'ServicosNfeSP.consultarSituacaoDaNota']) {
+    assert.equal((await logado(s, comVendedor(true).deps)).status, 403, s);
+  }
+});
+
 test('a senha de SMTP não volta na configuração do vendedor', async () => {
   const { deps } = comVendedor(true);
   deps.sankhya = () => ({
@@ -337,13 +349,16 @@ test('Link no fim da venda: só o vendedor logado, empresa e pedido numéricos, 
 
 test('Venda de balcão: só os métodos do contrato, para o usuário do app logado, no Add-on do e-commerce', async () => {
   const metodos = ['doContexto', 'doProdutos', 'doImagemProduto', 'doComandas', 'doVendasDia', 'doAbrir', 'doDetalhe', 'doLancar',
-    'doCliente', 'doCancelarItem', 'doCancelar', 'doFinalizar', 'doImprimirConta'].map((m) => `LoopEcommerceBalcaoSP.${m}`);
+    'doCliente', 'doCancelarItem', 'doCancelar', 'doFinalizar', 'doImprimirConta', 'doTrocarComanda', 'doJuntar', 'doMoverItens',
+    'doPedirConta', 'doReabrir', 'doTaxa', 'doPendencias', 'doResponderEntrada', 'doResponderPedido', 'doAtenderChamado',
+    'doNovoCodigo', 'doRemoverPessoa', 'doSetores', 'doPreparo', 'doPreparoSituacao'].map((m) => `LoopEcommerceBalcaoSP.${m}`);
   for (const s of metodos) {
     assert.equal(regraDoServico(s)?.acesso, 'VENDEDOR', s);
     assert.equal(regraDoServico(s)?.modulo, 'loop-b2bb2c', s);
   }
   // O cadastro e os QR Codes das comandas são da tela do Sankhya, não do app.
-  for (const s of ['LoopEcommerceBalcaoSP.doExcluir', 'LoopEcommercePdvGestaoSP.doSalvarComanda', 'LoopEcommercePdvGestaoSP.doQrComandas']) {
+  for (const s of ['LoopEcommerceBalcaoSP.doExcluir', 'LoopEcommercePdvGestaoSP.doSalvarComanda', 'LoopEcommercePdvGestaoSP.doQrComandas',
+    'LoopEcommercePdvGestaoSP.doSalvarSetorPreparo']) {
     assert.equal(regraDoServico(s), undefined, s);
   }
   const { deps, chamadas } = montar(['LoopEcommerce']);
@@ -355,4 +370,38 @@ test('Venda de balcão: só os métodos do contrato, para o usuário do app loga
   const dentro = comVendedor(true);
   assert.equal((await logado('LoopEcommerceBalcaoSP.doLancar', dentro.deps, { codEmp: 1, idVenda: 1 })).status, 200);
   assert.deepEqual(dentro.chamadas, [{ servico: 'LoopEcommerceBalcaoSP.doLancar', modulo: 'loop-b2bb2c' }]);
+});
+
+test('cliente na mesa é público e só passa com token ou sessão no formato certo', async () => {
+  const token = 'ABCDEFGHJKLMNPQRSTUVWXYZ23';
+  const sessao = 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_abcde';
+  const por = { token: ['doMesa', 'doEntrar'], sessao: ['doSituacao', 'doCardapio', 'doImagem', 'doPedir', 'doDados', 'doChamar'] };
+  for (const [campo, metodos] of Object.entries(por)) {
+    for (const m of metodos) {
+      const regra = regraDoServico(`LoopEcommerceComandaSP.${m}`);
+      assert.equal(regra?.acesso, 'PUBLICO', m);
+      assert.equal(regra?.modulo, 'loop-b2bb2c', m);
+      assert.equal(regra?.produto, 'LoopEcommerce', m);
+      assert.equal(regra?.conferir?.({ [campo]: campo === 'token' ? token : sessao }), null, m);
+      // Token não serve de sessão, nem o contrário; lista e objeto não passam por texto.
+      for (const ruim of [campo === 'token' ? sessao : token, '', "' OR 1=1 --aaaaaaaaaaaa", 'a'.repeat(65), [token], { a: 1 }, null, undefined]) {
+        const motivo = regra?.conferir?.({ [campo]: ruim });
+        assert.ok(motivo, `${m} ${JSON.stringify(ruim)}`);
+        // O motivo vai para o log: nunca leva o valor recebido.
+        if (typeof ruim === 'string' && ruim) assert.ok(!motivo.includes(ruim));
+      }
+    }
+  }
+  assert.equal(regraDoServico('LoopEcommerceComandaSP.doOutro'), undefined);
+
+  const chamar = (metodo: string, corpo: Record<string, unknown>, deps: DependenciasGateway) => processar(
+    { metodo: 'POST', caminho: '/servico', licenca: 'JWS', corpo: { serviceName: `LoopEcommerceComandaSP.${metodo}`, requestBody: corpo } }, deps);
+  const dentro = montar(['LoopEcommerce']);
+  assert.equal((await chamar('doMesa', { token }, dentro.deps)).status, 200);
+  assert.deepEqual(dentro.chamadas, [{ servico: 'LoopEcommerceComandaSP.doMesa', modulo: 'loop-b2bb2c' }]);
+  assert.equal((await chamar('doPedir', { sessao: 'curta' }, dentro.deps)).status, 403);
+  assert.equal(dentro.chamadas.length, 1);
+  const semLicenca = montar(['LoopPortal']);
+  assert.equal((await chamar('doMesa', { token }, semLicenca.deps)).status, 403);
+  assert.equal(semLicenca.chamadas.length, 0);
 });

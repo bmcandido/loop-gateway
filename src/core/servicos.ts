@@ -57,7 +57,30 @@ const publicoLink: RegraServico = {
   conferir: (corpo) => (typeof corpo.token === 'string' && TOKEN_LINK.test(corpo.token) ? null : 'token do link inválido'),
 };
 
+/**
+ * Cliente na mesa (QR Code da comanda), sem login. O Add-on acha empresa, mesa e pessoa pelo token do QR Code ou pela
+ * sessão da entrada, nunca pelo resto do corpo. Fora do formato, nem chega ao Sankhya do cliente.
+ */
+const publicoComanda = (campo: 'token' | 'sessao', formato: RegExp): RegraServico => ({
+  ...publicoEcommerce,
+  conferir: (corpo) => {
+    const valor = corpo[campo];
+    return typeof valor === 'string' && formato.test(valor) ? null : `${campo} da comanda inválido`;
+  },
+});
+const comandaToken = publicoComanda('token', /^[A-Za-z0-9]{16,64}$/);
+const comandaSessao = publicoComanda('sessao', /^[A-Za-z0-9_-]{43}$/);
+
 export const SERVICOS: Readonly<Record<string, RegraServico>> = Object.freeze({
+  'LoopEcommerceComandaSP.doMesa': comandaToken,
+  'LoopEcommerceComandaSP.doEntrar': comandaToken,
+  'LoopEcommerceComandaSP.doSituacao': comandaSessao,
+  'LoopEcommerceComandaSP.doCardapio': comandaSessao,
+  'LoopEcommerceComandaSP.doImagem': comandaSessao,
+  'LoopEcommerceComandaSP.doPedir': comandaSessao,
+  'LoopEcommerceComandaSP.doDados': comandaSessao,
+  'LoopEcommerceComandaSP.doChamar': comandaSessao,
+
   'LoopPaymentLinkPublicoSP.doAbrirLink': publicoLink,
   // Ícone ao publicar: o site ainda não tem link aberto, e a resposta traz só imagens que ele já mostra.
   'LoopPaymentLinkPublicoSP.doIcone': { acesso: 'PUBLICO', modulo: CONTEXTO_LINK, produto: 'LoopPaymentLink' },
@@ -240,6 +263,7 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommercePdvSP.doRegistrarVenda',
   'LoopEcommercePdvSP.doStatusFiscal',
   'LoopEcommercePdvSP.doCancelarVenda',
+  'LoopEcommercePdvSP.doVendasFiscais',
   'LoopEcommercePdvSP.doFecharCaixa',
   'LoopEcommercePdvSP.doResumoCaixa',
   'LoopEcommercePdvSP.doSaudeFiscal',
@@ -270,6 +294,24 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommerceBalcaoSP.doCancelar',
   'LoopEcommerceBalcaoSP.doFinalizar',
   'LoopEcommerceBalcaoSP.doImprimirConta',
+  // Salão: trocar de mesa, juntar, separar conta, pedir a conta, taxa e reabrir (PIN do gerente conferido no Add-on).
+  'LoopEcommerceBalcaoSP.doTrocarComanda',
+  'LoopEcommerceBalcaoSP.doJuntar',
+  'LoopEcommerceBalcaoSP.doMoverItens',
+  'LoopEcommerceBalcaoSP.doPedirConta',
+  'LoopEcommerceBalcaoSP.doReabrir',
+  'LoopEcommerceBalcaoSP.doTaxa',
+  // Pedido pelo cliente na mesa: o vendedor aceita a entrada e os pedidos e atende os chamados.
+  'LoopEcommerceBalcaoSP.doPendencias',
+  'LoopEcommerceBalcaoSP.doResponderEntrada',
+  'LoopEcommerceBalcaoSP.doResponderPedido',
+  'LoopEcommerceBalcaoSP.doAtenderChamado',
+  'LoopEcommerceBalcaoSP.doNovoCodigo',
+  'LoopEcommerceBalcaoSP.doRemoverPessoa',
+  // Preparo (cozinha, bar, copa). O cadastro dos setores fica fora, na tela do Sankhya.
+  'LoopEcommerceBalcaoSP.doSetores',
+  'LoopEcommerceBalcaoSP.doPreparo',
+  'LoopEcommerceBalcaoSP.doPreparoSituacao',
   // E3: caixa do vendedor externo e baixa do título (o Add-on confere vendedor, caixa aberto e idLocal).
   'LoopEcommerceCaixaExternoSP.doCaixa',
   'LoopEcommerceCaixaExternoSP.doAbrirCaixa',
@@ -278,6 +320,7 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommerceCaixaExternoSP.doFecharCaixa',
   // E4: o vendedor fatura o pedido no celular (o Add-on confere sessão, "pode faturar", TOP da configuração e idLocal).
   'LoopEcommerceFaturamentoVendedorSP.doFaturarPedido',
+  'LoopEcommerceFaturamentoVendedorSP.doCancelarPedido',
   'LoopEcommerceFaturamentoVendedorSP.doStatusNota',
   'LoopEcommerceFaturamentoVendedorSP.doEnviarNota',
   'LoopEcommerceFaturamentoVendedorSP.doResumoVendas',
