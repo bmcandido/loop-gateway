@@ -21,6 +21,8 @@ export interface RegraServico {
   ocultar?: readonly string[];
   /** Confere o corpo antes de chamar o Sankhya: devolve o motivo da recusa ou null. */
   conferir?: (corpo: Record<string, unknown>) => string | null;
+  /** VENDEDOR: corpo que também passa só com o login, porque o Add-on confere a pessoa por outro vínculo. */
+  semVendedor?: (corpo: Record<string, unknown>) => boolean;
 }
 
 /** Contexto do Add-on do Portal (rootProject.name de loopPortal-sankhya-addon/settings.gradle). */
@@ -224,12 +226,10 @@ const NATIVOS_VENDEDOR: Readonly<Record<string, ModuloSankhya>> = Object.freeze(
  */
 const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommeceHelperControllerSP.doConsultarImagensProduto',
-  'LoopEcommeceHelperControllerSP.doConsultarImagensProdutosLista',
   'LoopEcommerceCentroResultadoSP.doConsultar',
   'LoopEcommerceClientesVendedorSP.doAssumirCliente',
   'LoopEcommerceClientesVendedorSP.doCadastrar',
   'LoopEcommerceClientesVendedorSP.doConsultar',
-  'LoopEcommerceConsultaProdutosSP.doConsultar',
   'LoopEcommerceDashboardSP.doConsultarResumo',
   'LoopEcommerceDynamicConfigSP.doConsultarMetadata',
   'LoopEcommerceDynamicConfigSP.doExecutarLookup',
@@ -251,6 +251,9 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommercePdvSP.doBuscarPedidos',
   'LoopEcommercePdvSP.doPedidoParaFaturar',
   'LoopEcommercePdvSP.doFaturarPedido',
+  // Itens a mais no pedido que já está no caixa: o Add-on cria (e desfaz) um pedido complementar do mesmo cliente.
+  'LoopEcommercePdvSP.doPedidoComplementar',
+  'LoopEcommercePdvSP.doExcluirComplementar',
   // Pix do caixa pelo WhatsApp do LoopHub: o Add-on confere o terminal, aceita só o BR Code da chave Pix da loja e
   // repassa à mensageria do Hub (LoopHubMensageriaSP.doEnviarMensagem) no mesmo servidor.
   'LoopEcommercePdvSP.doWhatsappHub',
@@ -270,6 +273,9 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommercePdvSP.doCaixasFechados',
   'LoopEcommercePdvSP.doSaudeFiscal',
   'LoopEcommercePdvSP.doReabrirCaixa',
+  // Substituição do operador com o caixa aberto: o Add-on confere quem passa, quem assume e o idLocal.
+  'LoopEcommercePdvSP.doOperadores',
+  'LoopEcommercePdvSP.doSubstituirCaixa',
   // Menu Pagamentos do PDV (contas a pagar pelo caixa): o Add-on confere sessão, perfil, terminal, caixa aberto,
   // PIN do gerente (alçada da sangria) e idLocal. A foto da nota nunca é enviada: só o QR Code/chave de acesso.
   'LoopEcommercePdvSP.doPagContexto',
@@ -432,12 +438,39 @@ const PIX_NOTA_VENDEDOR: Readonly<Record<string, RegraServico>> = Object.freeze(
     !idSankhya(corpo.codEmp) ? 'codEmp inválido' : !idSankhya(corpo.nunota) ? 'nunota inválida' : null),
 });
 
+/**
+ * Área do afiliado: não é vendedor, então basta o login aqui. Em cada método o Add-on confere o accessToken no Supabase e
+ * o vínculo ativo do e-mail (AfiliadoSessao); parceiro, empresa, preço e negociação nunca vêm do corpo.
+ */
+const AFILIADO: RegraServico = { acesso: 'USUARIO', modulo: CONTEXTO_ECOMMERCE, produto: 'LoopEcommerce' };
+const METODOS_AFILIADO: ReadonlySet<string> = new Set([
+  'LoopEcommerceAfiliadoAppSP.doPerfil',
+  'LoopEcommerceAfiliadoAppSP.doIncluirPedido',
+  'LoopEcommerceAfiliadoAppSP.doMinhasVendas',
+  'LoopEcommerceAfiliadoAppSP.doDetalheVenda',
+  'LoopEcommerceAfiliadoAppSP.doMinhasNotas',
+  'LoopEcommerceAfiliadoAppSP.doMeuFinanceiro',
+]);
+
+/** Catálogo e miniaturas: do vendedor ou, com contextoAfiliado, do afiliado (o Add-on recusa quem não tem o vínculo). */
+const CATALOGO: RegraServico = {
+  ...vendedor(CONTEXTO_ECOMMERCE),
+  semVendedor: (corpo) => corpo.contextoAfiliado === true && typeof corpo.accessToken === 'string' && corpo.accessToken !== '',
+};
+
+const METODOS_CATALOGO: ReadonlySet<string> = new Set([
+  'LoopEcommerceConsultaProdutosSP.doConsultar',
+  'LoopEcommeceHelperControllerSP.doConsultarImagensProdutosLista',
+]);
+
 /** Configuração da loja para o vendedor: a senha de SMTP não sai do servidor. */
 const CONFIG_VENDEDOR = vendedor(CONTEXTO_ECOMMERCE, ['smtpPass', 'loopChaveCliente']);
 
 export function regraDoServico(serviceName: string): RegraServico | undefined {
   if (Object.prototype.hasOwnProperty.call(SERVICOS, serviceName)) return SERVICOS[serviceName];
   if (serviceName === 'LoopEcommerceConfigSP.doConsultar') return CONFIG_VENDEDOR;
+  if (METODOS_AFILIADO.has(serviceName)) return AFILIADO;
+  if (METODOS_CATALOGO.has(serviceName)) return CATALOGO;
   if (Object.prototype.hasOwnProperty.call(GENERICOS_VENDEDOR, serviceName)) return GENERICOS_VENDEDOR[serviceName];
   if (Object.prototype.hasOwnProperty.call(NATIVOS_VENDEDOR, serviceName)) return vendedor(NATIVOS_VENDEDOR[serviceName]);
   // O vendedor envia pelo Hub do cliente: o token da Loop API não sai do gateway.

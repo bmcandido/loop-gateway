@@ -143,7 +143,7 @@ async function servico(req: Requisicao, deps: DependenciasGateway, evento: Event
     throw new ErroGateway(403, 'EMAIL_NAO_VERIFICADO', 'Confirme seu e-mail pelo link que enviamos para acessar o portal.');
   }
 
-  if (regra.acesso === 'VENDEDOR' && !(await deps.vendedorAtivo?.(cnpj, usuario!.email))) {
+  if (regra.acesso === 'VENDEDOR' && !regra.semVendedor?.(requestBody) && !(await deps.vendedorAtivo?.(cnpj, usuario!.email))) {
     throw new ErroGateway(403, 'SEM_VINCULO_VENDEDOR', 'Usuário sem vínculo de vendedor.');
   }
 

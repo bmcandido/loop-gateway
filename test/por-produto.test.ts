@@ -131,6 +131,38 @@ test('caixas fechados do PDV passam só com login de vendedor', async () => {
   assert.equal((await pedir(s, montar(['LoopEcommerce']).deps)).status, 401);
 });
 
+test('substituição do operador do PDV passa só com login de vendedor', async () => {
+  for (const s of ['LoopEcommercePdvSP.doOperadores', 'LoopEcommercePdvSP.doSubstituirCaixa']) {
+    assert.equal((await logado(s, comVendedor(true).deps, { codEmp: 1 })).status, 200, s);
+    assert.equal((await logado(s, comVendedor(false).deps, { codEmp: 1 })).status, 403, s);
+  }
+});
+
+test('afiliado: a área dele passa com login, sem ser vendedor, e nunca sem login', async () => {
+  for (const m of ['doPerfil', 'doIncluirPedido', 'doMinhasVendas', 'doDetalheVenda', 'doMinhasNotas', 'doMeuFinanceiro']) {
+    const s = `LoopEcommerceAfiliadoAppSP.${m}`;
+    const fora = comVendedor(false);
+    fora.deps.assinar = (async () => 'assinado') as never;
+    assert.equal((await logado(s, fora.deps)).status, 200, s);
+    assert.deepEqual(fora.chamadas, [{ servico: s, modulo: 'loop-b2bb2c' }]);
+    assert.equal((await pedir(s, montar(['LoopEcommerce']).deps)).status, 401, s);
+  }
+  assert.equal(regraDoServico('LoopEcommerceAfiliadoAdminSP.doSalvar'), undefined);
+});
+
+test('catálogo e miniaturas sem vendedor só no contexto do afiliado', async () => {
+  for (const s of ['LoopEcommerceConsultaProdutosSP.doConsultar', 'LoopEcommeceHelperControllerSP.doConsultarImagensProdutosLista']) {
+    const status = async (corpo: Record<string, unknown>) => (await logado(s, comVendedor(false).deps, corpo)).status;
+    assert.equal(await status({ contextoAfiliado: true, accessToken: 'jwt' }), 200, s);
+    for (const corpo of [{}, { contextoAfiliado: 'true', accessToken: 'jwt' }, { contextoAfiliado: true }, { contextoAfiliado: true, accessToken: '' }]) {
+      assert.equal(await status(corpo), 403, s + JSON.stringify(corpo));
+    }
+    assert.equal((await logado(s, comVendedor(true).deps)).status, 200, s);
+    assert.equal((await pedir(s, montar(['LoopEcommerce']).deps)).status, 401, s);
+  }
+  assert.equal((await logado('ConsultaProdutosSP.consultaProdutos', comVendedor(false).deps, { contextoAfiliado: true, accessToken: 'jwt' })).status, 403);
+});
+
 test('cancelamentos do app passam só pelos serviços do Add-on, com login de vendedor', async () => {
   const metodos = ['LoopEcommercePdvSP.doVendasFiscais', 'LoopEcommercePdvSP.doCancelarVenda', 'LoopEcommerceFaturamentoVendedorSP.doCancelarPedido'];
   for (const s of metodos) {
