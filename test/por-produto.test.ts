@@ -139,7 +139,8 @@ test('substituição do operador do PDV passa só com login de vendedor', async 
 });
 
 test('afiliado: a área dele passa com login, sem ser vendedor, e nunca sem login', async () => {
-  for (const m of ['doPerfil', 'doIncluirPedido', 'doMinhasVendas', 'doDetalheVenda', 'doMinhasNotas', 'doMeuFinanceiro']) {
+  for (const m of ['doPerfil', 'doIncluirPedido', 'doMinhasVendas', 'doDetalheVenda', 'doMinhasNotas', 'doMeuFinanceiro',
+    'doResumo', 'doRelatorio', 'doBoleto', 'doSalvarFoto']) {
     const s = `LoopEcommerceAfiliadoAppSP.${m}`;
     const fora = comVendedor(false);
     fora.deps.assinar = (async () => 'assinado') as never;

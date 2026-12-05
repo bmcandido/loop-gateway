@@ -266,6 +266,8 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommercePdvSP.doRegistrarVenda',
   'LoopEcommercePdvSP.doStatusFiscal',
   'LoopEcommercePdvSP.doCancelarVenda',
+  // O caixa avisa que imprimiu o cupom (data e quantidade); o Add-on confere terminal e idLocal.
+  'LoopEcommercePdvSP.doRegistrarImpressao',
   'LoopEcommercePdvSP.doVendasFiscais',
   'LoopEcommercePdvSP.doFecharCaixa',
   'LoopEcommercePdvSP.doResumoCaixa',
@@ -450,6 +452,11 @@ const METODOS_AFILIADO: ReadonlySet<string> = new Set([
   'LoopEcommerceAfiliadoAppSP.doDetalheVenda',
   'LoopEcommerceAfiliadoAppSP.doMinhasNotas',
   'LoopEcommerceAfiliadoAppSP.doMeuFinanceiro',
+  // Portal do afiliado: boas-vindas (resumo), relatórios do período, boleto de título em aberto e foto do perfil.
+  'LoopEcommerceAfiliadoAppSP.doResumo',
+  'LoopEcommerceAfiliadoAppSP.doRelatorio',
+  'LoopEcommerceAfiliadoAppSP.doBoleto',
+  'LoopEcommerceAfiliadoAppSP.doSalvarFoto',
 ]);
 
 /** Catálogo e miniaturas: do vendedor ou, com contextoAfiliado, do afiliado (o Add-on recusa quem não tem o vínculo). */
