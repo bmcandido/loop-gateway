@@ -124,6 +124,13 @@ test('segredos, telas administrativas e serviços desconhecidos ficam fora até 
   assert.equal(chamadas.length, 0);
 });
 
+test('caixas fechados do PDV passam só com login de vendedor', async () => {
+  const s = 'LoopEcommercePdvSP.doCaixasFechados';
+  assert.equal((await logado(s, comVendedor(true).deps, { codEmp: 1 })).status, 200);
+  assert.equal((await logado(s, comVendedor(false).deps, { codEmp: 1 })).status, 403);
+  assert.equal((await pedir(s, montar(['LoopEcommerce']).deps)).status, 401);
+});
+
 test('cancelamentos do app passam só pelos serviços do Add-on, com login de vendedor', async () => {
   const metodos = ['LoopEcommercePdvSP.doVendasFiscais', 'LoopEcommercePdvSP.doCancelarVenda', 'LoopEcommerceFaturamentoVendedorSP.doCancelarPedido'];
   for (const s of metodos) {

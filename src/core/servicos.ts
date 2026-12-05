@@ -266,6 +266,8 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommercePdvSP.doVendasFiscais',
   'LoopEcommercePdvSP.doFecharCaixa',
   'LoopEcommercePdvSP.doResumoCaixa',
+  // Caixas fechados (só leitura): o Add-on filtra pelo perfil, gerente vê a loja e operador só o terminal dele.
+  'LoopEcommercePdvSP.doCaixasFechados',
   'LoopEcommercePdvSP.doSaudeFiscal',
   'LoopEcommercePdvSP.doReabrirCaixa',
   // Menu Pagamentos do PDV (contas a pagar pelo caixa): o Add-on confere sessão, perfil, terminal, caixa aberto,
