@@ -42,6 +42,12 @@ const LIBERADOS = new Set([
   'LoopCheckPendenciaSP.doListar',
   'LoopCheckPendenciaSP.doResolver',
   'LoopCheckPainelSP.doResumo',
+  'LoopCheckPainelSP.doDetalheUnidade',
+  // Conserto: o app envia para a quarentena e acompanha; a administracao (nota, envio, retorno) e so pelo add-on.
+  'LoopCheckConsertoSP.doEnviar',
+  'LoopCheckConsertoSP.doListar',
+  'LoopCheckConsertoSP.doDetalhe',
+  'LoopCheckConsertoSP.doBaixarFoto',
   'LoopCheckIdentidadeSP.doLogos',
   'LoopCheckIdentidadeSP.doBannersAtivos',
   'LoopCheckIdentidadeSP.doImagemBanner',
