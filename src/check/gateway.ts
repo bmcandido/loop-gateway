@@ -23,6 +23,9 @@ const LIBERADOS = new Set([
   'LoopCheckSessaoSP.doContexto',
   'LoopCheckSessaoSP.doEnviarCodigoEmail',
   'LoopCheckSessaoSP.doConfirmarCodigoEmail',
+  // Foto da própria pessoa: o add-on lê e grava só a do dono do sessaoToken.
+  'LoopCheckSessaoSP.doFoto',
+  'LoopCheckSessaoSP.doSalvarFoto',
   'LoopCheckCadastrosSP.doListarModelos',
   'LoopCheckCadastrosSP.doObterModelo',
   'LoopCheckVisitaSP.doListar',
