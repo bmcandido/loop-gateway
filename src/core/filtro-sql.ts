@@ -41,6 +41,7 @@ const TABELAS: ReadonlySet<string> = new Set([
   'TGFTIT',
   'TGFTOP',
   'TGFTPV',
+  'TGFVAR',
   'TGFVCS',
   'TGFVEN',
   'TGMCFG',
@@ -76,13 +77,14 @@ const FUNCOES: ReadonlySet<string> = new Set([
   'FC_LOOP_SEAR_FORMPAYMENT', 'FC_LOOP_SEAR_TYPPAYMENT', 'FLOOR', 'GREATEST', 'INITCAP', 'INSTR', 'LAST_DAY', 'LEAST',
   'LENGTH', 'LISTAGG', 'LOWER', 'LPAD', 'LTRIM', 'MAX', 'MIN', 'MOD', 'MONTHS_BETWEEN', 'NULLIF', 'NVL', 'NVL2', 'RANK',
   'REPLACE', 'ROUND', 'ROW_NUMBER', 'RPAD', 'RTRIM', 'SUBSTR', 'SUM', 'TO_CHAR', 'TO_DATE', 'TO_NUMBER', 'TO_TIMESTAMP',
-  'TRIM', 'TRUNC', 'UPPER',
+  'TRANSLATE', 'TRIM', 'TRUNC', 'UPPER',
 ]);
 
 /** Palavras do SQL que podem vir antes de "(" sem serem chamada de função. */
 const ANTES_DE_PARENTESE: ReadonlySet<string> = new Set([
   'ALL', 'AND', 'ANY', 'AS', 'BETWEEN', 'BY', 'CASE', 'DISTINCT', 'ELSE', 'EXISTS', 'FROM', 'GROUP', 'HAVING', 'IN', 'INTERSECT',
-  'JOIN', 'LIKE', 'MINUS', 'NOT', 'ON', 'OR', 'OVER', 'SELECT', 'SOME', 'THEN', 'UNION', 'USING', 'WHEN', 'WHERE',
+  // KEEP: MAX(x) KEEP (DENSE_RANK LAST ORDER BY ...), agregação do Oracle; o que vem dentro é conferido normalmente.
+  'JOIN', 'KEEP', 'LIKE', 'MINUS', 'NOT', 'ON', 'OR', 'OVER', 'SELECT', 'SOME', 'THEN', 'UNION', 'USING', 'WHEN', 'WHERE',
 ]);
 
 /** Só estas funções têm FROM entre os argumentos: EXTRACT(ANO FROM data), TRIM(x FROM y). */

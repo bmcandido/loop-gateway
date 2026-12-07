@@ -10,3 +10,4 @@ Depois de publicar, o Dev Manager guarda o texto enviado em publicadas/ e limpa 
 -->
 
 - Correção: Portal do Afiliado: o resumo da tela inicial, os relatórios, o boleto e a troca de foto voltam a funcionar no aplicativo.
+- Correção: no aplicativo de vendas, a pesquisa de cliente por nome, a lista de pedidos e a conferência do faturamento voltaram a funcionar sem o aviso "Operação não permitida".

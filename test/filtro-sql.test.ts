@@ -20,6 +20,11 @@ const aceita = [
   'SELECT C.VLRNOTA * C.VLRDESC FROM TGFCAB C',
   'WITH A (X, Y) AS (SELECT 1, 2 FROM DUAL), B AS (SELECT X FROM A) SELECT B.X FROM B',
   'SELECT MAX(C.NUNOTA) FROM TGFCAB C WHERE C.CODPARC IN (SELECT P.CODPARC FROM TGFPAR P)',
+  // Pesquisa de clientes do app por nome (TRANSLATE tira a pontuação), 07/12/2026.
+  "SELECT PAR.CODPARC FROM TGFPAR PAR WHERE TRANSLATE(UPPER(PAR.NOMEPARC), 'X.,-/', 'X') LIKE '%JOAO%'",
+  // Último status do pedido (lista de pedidos do vendedor) e notas geradas do pedido (TGFVAR).
+  'SELECT (SELECT MAX(S.STATUSPEDIDO) KEEP (DENSE_RANK LAST ORDER BY S.DHALTER NULLS FIRST, S.SEQUENCIA) FROM LOOPSTATUSPEDIDO S WHERE S.NUNOTA IN (SELECT V.NUNOTA FROM TGFVAR V WHERE V.NUNOTAORIG = C.NUNOTA)) ST FROM TGFCAB C',
+  'SELECT NVL(MAX(VAR.NUNOTA), 0) AS NUNOTA FROM TGFVAR VAR WHERE VAR.NUNOTAORIG IN (1, 2)',
   'SELECT -- 00 - 16 | Produto\n TGFPRO.CODPROD AS idProduto, -- SENHA fica só no comentário\n TGFPRO.DESCRPROD FROM TGFPRO',
 ];
 for (const sql of aceita) {
@@ -38,6 +43,8 @@ const recusa: [string, string][] = [
   ['tabela depois da vírgula', 'SELECT 1 FROM DUAL, LOOPWHATSAPPCONFIG'],
   ['tabela no join', 'SELECT 1 FROM DUAL D JOIN LOOPPORTALUSU P ON 1 = 1'],
   ['dicionário do Oracle', 'SELECT TABLE_NAME FROM ALL_TAB_COLUMNS'],
+  ['função escondida no KEEP', 'SELECT MAX(C.NUNOTA) KEEP (DENSE_RANK LAST ORDER BY DBMS_RANDOM.VALUE()) FROM TGFCAB C'],
+  ['tabela fora da lista no KEEP', 'SELECT MAX(C.NUNOTA) KEEP (DENSE_RANK LAST ORDER BY (SELECT 1 FROM LOOPB2BB2CCONFIG)) FROM TGFCAB C'],
   ['outro esquema', 'SELECT 1 FROM SYS.USER$'],
   ['outro banco', 'SELECT 1 FROM DUAL@LINK'],
   ['estrela direto na tabela', 'SELECT * FROM TSIUSU'],
