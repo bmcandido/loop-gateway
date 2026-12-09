@@ -155,9 +155,21 @@ test('receber títulos do PDV passa só com login de vendedor', async () => {
   }
 });
 
+test('TEF pela internet do PDV passa só com login de vendedor', async () => {
+  for (const s of ['LoopEcommercePdvSP.doTefNuvemCobrar', 'LoopEcommercePdvSP.doTefNuvemStatus',
+    'LoopEcommercePdvSP.doTefNuvemCancelar']) {
+    assert.equal((await logado(s, comVendedor(true).deps, { codEmp: 1 })).status, 200, s);
+    assert.equal((await logado(s, comVendedor(false).deps, { codEmp: 1 })).status, 403, s);
+    assert.equal((await pedir(s, montar(['LoopEcommerce']).deps)).status, 401, s);
+  }
+});
+
 test('afiliado: a área dele passa com login, sem ser vendedor, e nunca sem login', async () => {
   for (const m of ['doPerfil', 'doIncluirPedido', 'doMinhasVendas', 'doDetalheVenda', 'doMinhasNotas', 'doMeuFinanceiro',
-    'doResumo', 'doRelatorio', 'doBoleto', 'doSalvarFoto', 'doDocumento']) {
+    'doResumo', 'doRelatorio', 'doBoleto', 'doSalvarFoto', 'doDocumento',
+    'doAvaliacoesPendentes', 'doAvaliacaoPedido', 'doAvaliarPedido',
+    'doSacTipos', 'doSacs', 'doSacDetalhe', 'doAbrirSac', 'doResponderSac', 'doEncerrarSac', 'doSacAnexo',
+    'doRegistrarPush', 'doRemoverPush']) {
     const s = `LoopEcommerceAfiliadoAppSP.${m}`;
     const fora = comVendedor(false);
     fora.deps.assinar = (async () => 'assinado') as never;
@@ -461,4 +473,16 @@ test('cliente na mesa é público e só passa com token ou sessão no formato ce
   const semLicenca = montar(['LoopPortal']);
   assert.equal((await chamar('doMesa', { token }, semLicenca.deps)).status, 403);
   assert.equal(semLicenca.chamadas.length, 0);
+});
+
+test('SAC do afiliado: gestor no app como vendedor logado; tela da equipe nunca pelo gateway', async () => {
+  for (const m of ['doContadores', 'doSacs', 'doSacDetalhe', 'doResponderSac', 'doAlterarSac', 'doSacAnexo']) {
+    const s = `LoopEcommerceSacAppSP.${m}`;
+    assert.equal(regraDoServico(s)?.acesso, regraDoServico('LoopEcommerceLiberacoesSP.doDecidir')?.acesso, s);
+    assert.equal(regraDoServico(s)?.modulo, regraDoServico('LoopEcommerceLiberacoesSP.doDecidir')?.modulo, s);
+    assert.equal((await pedir(s, montar(['LoopEcommerce']).deps)).status, 401, s);
+  }
+  for (const m of ['doListar', 'doDetalhe', 'doResponder', 'doAlterar', 'doTipos', 'doSalvarTipo', 'doConfig', 'doSalvarConfig']) {
+    assert.equal(regraDoServico(`LoopEcommerceSacSP.${m}`), undefined, m);
+  }
 });

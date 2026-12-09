@@ -299,6 +299,11 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommercePdvSP.doRecTitulos',
   'LoopEcommercePdvSP.doRecReceber',
   'LoopEcommercePdvSP.doRecLancamentos',
+  // TEF pela internet (Stone/Cielo LIO): o Add-on confere sessão, terminal e provedor da loja; o caixa só cobra,
+  // consulta e cancela a cobrança pela referência da venda (credenciais da operadora ficam no servidor da loja).
+  'LoopEcommercePdvSP.doTefNuvemCobrar',
+  'LoopEcommercePdvSP.doTefNuvemStatus',
+  'LoopEcommercePdvSP.doTefNuvemCancelar',
   // Venda de balcão e comandas: o Add-on confere sessão, perfil (balcão, caixa ou gerente da loja), empresa de cada
   // venda e comanda, loja com o balcão ligado e PIN do gerente nos cancelamentos. O cadastro de comandas fica fora.
   'LoopEcommerceBalcaoSP.doContexto',
@@ -361,6 +366,13 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommerceLiberacoesSP.doDecidir',
   // "Minhas liberações" do vendedor e M18: tributos do pedido como o Sankhya gravou (escopo no Add-on)
   'LoopEcommerceLiberacoesSP.doMinhas',
+  // SAC do afiliado no perfil Gestor: o Add-on confere a sessão e o perfil (Gestor ou Gerente de loja) na empresa.
+  'LoopEcommerceSacAppSP.doContadores',
+  'LoopEcommerceSacAppSP.doSacs',
+  'LoopEcommerceSacAppSP.doSacDetalhe',
+  'LoopEcommerceSacAppSP.doResponderSac',
+  'LoopEcommerceSacAppSP.doAlterarSac',
+  'LoopEcommerceSacAppSP.doSacAnexo',
   'LoopEcommerceTributosPedidoSP.doConsultar',
   // M18: simulação de impostos (nota temporária gravada e excluída pelo Add-on; escopo no Add-on)
   'LoopEcommerceTributosPedidoSP.doSimular',
@@ -473,6 +485,20 @@ const METODOS_AFILIADO: ReadonlySet<string> = new Set([
   'LoopEcommerceAfiliadoAppSP.doSalvarFoto',
   // Impressão do pedido e da nota fiscal (DANFE) dos parceiros do afiliado, pelo modelo do Sankhya.
   'LoopEcommerceAfiliadoAppSP.doDocumento',
+  // Avalie sua compra: atendimento e produtos dos pedidos dos parceiros do afiliado, depois da entrega.
+  'LoopEcommerceAfiliadoAppSP.doAvaliacoesPendentes',
+  'LoopEcommerceAfiliadoAppSP.doAvaliacaoPedido',
+  'LoopEcommerceAfiliadoAppSP.doAvaliarPedido',
+  // SAC do afiliado: chamados dos parceiros dele (o Add-on resolve o escopo pela sessão) e o aparelho para os avisos.
+  'LoopEcommerceAfiliadoAppSP.doSacTipos',
+  'LoopEcommerceAfiliadoAppSP.doSacs',
+  'LoopEcommerceAfiliadoAppSP.doSacDetalhe',
+  'LoopEcommerceAfiliadoAppSP.doAbrirSac',
+  'LoopEcommerceAfiliadoAppSP.doResponderSac',
+  'LoopEcommerceAfiliadoAppSP.doEncerrarSac',
+  'LoopEcommerceAfiliadoAppSP.doSacAnexo',
+  'LoopEcommerceAfiliadoAppSP.doRegistrarPush',
+  'LoopEcommerceAfiliadoAppSP.doRemoverPush',
 ]);
 
 /** Catálogo e miniaturas: do vendedor ou, com contextoAfiliado, do afiliado (o Add-on recusa quem não tem o vínculo). */
