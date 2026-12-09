@@ -140,7 +140,7 @@ test('substituição do operador do PDV passa só com login de vendedor', async 
 
 test('afiliado: a área dele passa com login, sem ser vendedor, e nunca sem login', async () => {
   for (const m of ['doPerfil', 'doIncluirPedido', 'doMinhasVendas', 'doDetalheVenda', 'doMinhasNotas', 'doMeuFinanceiro',
-    'doResumo', 'doRelatorio', 'doBoleto', 'doSalvarFoto']) {
+    'doResumo', 'doRelatorio', 'doBoleto', 'doSalvarFoto', 'doDocumento']) {
     const s = `LoopEcommerceAfiliadoAppSP.${m}`;
     const fora = comVendedor(false);
     fora.deps.assinar = (async () => 'assinado') as never;
@@ -388,10 +388,10 @@ test('Link no fim da venda: só o vendedor logado, empresa e pedido numéricos, 
 });
 
 test('Venda de balcão: só os métodos do contrato, para o usuário do app logado, no Add-on do e-commerce', async () => {
-  const metodos = ['doContexto', 'doProdutos', 'doImagemProduto', 'doComandas', 'doVendasDia', 'doAbrir', 'doDetalhe', 'doLancar',
+  const metodos = ['doContexto', 'doProdutos', 'doImagemProduto', 'doComandas', 'doVendasDia', 'doResumoDia', 'doFechamentoComissao', 'doAbrir', 'doDetalhe', 'doLancar',
     'doCliente', 'doCancelarItem', 'doCancelar', 'doFinalizar', 'doImprimirConta', 'doTrocarComanda', 'doJuntar', 'doMoverItens',
     'doPedirConta', 'doReabrir', 'doTaxa', 'doPendencias', 'doResponderEntrada', 'doResponderPedido', 'doAtenderChamado',
-    'doNovoCodigo', 'doRemoverPessoa', 'doSetores', 'doPreparo', 'doPreparoSituacao'].map((m) => `LoopEcommerceBalcaoSP.${m}`);
+    'doNovoCodigo', 'doRemoverPessoa', 'doSetores', 'doPreparo', 'doPreparoSituacao', 'doEnviarPreparo'].map((m) => `LoopEcommerceBalcaoSP.${m}`);
   for (const s of metodos) {
     assert.equal(regraDoServico(s)?.acesso, 'VENDEDOR', s);
     assert.equal(regraDoServico(s)?.modulo, 'loop-b2bb2c', s);

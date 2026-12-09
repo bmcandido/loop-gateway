@@ -296,6 +296,9 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommerceBalcaoSP.doImagemProduto',
   'LoopEcommerceBalcaoSP.doComandas',
   'LoopEcommerceBalcaoSP.doVendasDia',
+  // Boas-vindas do vendedor (resumo do dia e vendas fechadas) e fechamento de comissão do mês: só leitura, escopo no Add-on.
+  'LoopEcommerceBalcaoSP.doResumoDia',
+  'LoopEcommerceBalcaoSP.doFechamentoComissao',
   'LoopEcommerceBalcaoSP.doAbrir',
   'LoopEcommerceBalcaoSP.doDetalhe',
   'LoopEcommerceBalcaoSP.doLancar',
@@ -322,6 +325,7 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommerceBalcaoSP.doSetores',
   'LoopEcommerceBalcaoSP.doPreparo',
   'LoopEcommerceBalcaoSP.doPreparoSituacao',
+  'LoopEcommerceBalcaoSP.doEnviarPreparo',
   // E3: caixa do vendedor externo e baixa do título (o Add-on confere vendedor, caixa aberto e idLocal).
   'LoopEcommerceCaixaExternoSP.doCaixa',
   'LoopEcommerceCaixaExternoSP.doAbrirCaixa',
@@ -457,6 +461,8 @@ const METODOS_AFILIADO: ReadonlySet<string> = new Set([
   'LoopEcommerceAfiliadoAppSP.doRelatorio',
   'LoopEcommerceAfiliadoAppSP.doBoleto',
   'LoopEcommerceAfiliadoAppSP.doSalvarFoto',
+  // Impressão do pedido e da nota fiscal (DANFE) dos parceiros do afiliado, pelo modelo do Sankhya.
+  'LoopEcommerceAfiliadoAppSP.doDocumento',
 ]);
 
 /** Catálogo e miniaturas: do vendedor ou, com contextoAfiliado, do afiliado (o Add-on recusa quem não tem o vínculo). */
