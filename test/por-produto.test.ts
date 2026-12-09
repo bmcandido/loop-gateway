@@ -131,10 +131,27 @@ test('caixas fechados do PDV passam só com login de vendedor', async () => {
   assert.equal((await pedir(s, montar(['LoopEcommerce']).deps)).status, 401);
 });
 
+test('cliente da venda do PDV (pesquisa e cadastro) passa só com login de vendedor', async () => {
+  for (const s of ['LoopEcommercePdvSP.doPesquisarCliente', 'LoopEcommercePdvSP.doCadastrarCliente']) {
+    assert.equal((await logado(s, comVendedor(true).deps, { codEmp: 1 })).status, 200, s);
+    assert.equal((await logado(s, comVendedor(false).deps, { codEmp: 1 })).status, 403, s);
+    assert.equal((await pedir(s, montar(['LoopEcommerce']).deps)).status, 401, s);
+  }
+});
+
 test('substituição do operador do PDV passa só com login de vendedor', async () => {
   for (const s of ['LoopEcommercePdvSP.doOperadores', 'LoopEcommercePdvSP.doSubstituirCaixa']) {
     assert.equal((await logado(s, comVendedor(true).deps, { codEmp: 1 })).status, 200, s);
     assert.equal((await logado(s, comVendedor(false).deps, { codEmp: 1 })).status, 403, s);
+  }
+});
+
+test('receber títulos do PDV passa só com login de vendedor', async () => {
+  for (const s of ['LoopEcommercePdvSP.doRecContexto', 'LoopEcommercePdvSP.doRecTitulos', 'LoopEcommercePdvSP.doRecReceber',
+    'LoopEcommercePdvSP.doRecLancamentos']) {
+    assert.equal((await logado(s, comVendedor(true).deps, { codEmp: 1 })).status, 200, s);
+    assert.equal((await logado(s, comVendedor(false).deps, { codEmp: 1 })).status, 403, s);
+    assert.equal((await pedir(s, montar(['LoopEcommerce']).deps)).status, 401, s);
   }
 });
 

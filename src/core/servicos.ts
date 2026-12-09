@@ -257,6 +257,10 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   // Pix do caixa pelo WhatsApp do LoopHub: o Add-on confere o terminal, aceita só o BR Code da chave Pix da loja e
   // repassa à mensageria do Hub (LoopHubMensageriaSP.doEnviarMensagem) no mesmo servidor.
   'LoopEcommercePdvSP.doWhatsappHub',
+  // Cliente da venda: pesquisa na TGFPAR (só clientes ativos, CPF mascarado) e cadastro no caixa, que o Add-on só
+  // aceita com "Cadastro de cliente no PDV?" ligado na loja.
+  'LoopEcommercePdvSP.doPesquisarCliente',
+  'LoopEcommercePdvSP.doCadastrarCliente',
   'LoopEcommercePdvSP.doEnviarPixWhatsapp',
   // Foto do produto no caixa (miniatura, uma chamada por produto).
   'LoopEcommercePdvSP.doImagemProduto',
@@ -289,6 +293,12 @@ const METODOS_VENDEDOR: ReadonlySet<string> = new Set([
   'LoopEcommercePdvSP.doPagLancamentos',
   'LoopEcommercePdvSP.doPagSalvarModelo',
   'LoopEcommercePdvSP.doPagExcluirModelo',
+  // Menu Receber títulos do PDV (contas a receber pelo caixa): o Add-on confere sessão, perfil, terminal, caixa aberto,
+  // parâmetro da loja e idLocal. Operador só pesquisa informando o cliente ou o número (LGPD); CPF/CNPJ volta mascarado.
+  'LoopEcommercePdvSP.doRecContexto',
+  'LoopEcommercePdvSP.doRecTitulos',
+  'LoopEcommercePdvSP.doRecReceber',
+  'LoopEcommercePdvSP.doRecLancamentos',
   // Venda de balcão e comandas: o Add-on confere sessão, perfil (balcão, caixa ou gerente da loja), empresa de cada
   // venda e comanda, loja com o balcão ligado e PIN do gerente nos cancelamentos. O cadastro de comandas fica fora.
   'LoopEcommerceBalcaoSP.doContexto',
