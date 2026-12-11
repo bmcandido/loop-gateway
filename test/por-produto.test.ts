@@ -169,7 +169,7 @@ test('afiliado: a área dele passa com login, sem ser vendedor, e nunca sem logi
     'doResumo', 'doRelatorio', 'doBoleto', 'doSalvarFoto', 'doDocumento',
     'doAvaliacoesPendentes', 'doAvaliacaoPedido', 'doAvaliarPedido',
     'doSacTipos', 'doSacs', 'doSacDetalhe', 'doAbrirSac', 'doResponderSac', 'doEncerrarSac', 'doSacAnexo',
-    'doRegistrarPush', 'doRemoverPush']) {
+    'doRegistrarPush', 'doRemoverPush', 'doPesquisasPendentes', 'doPesquisa', 'doResponderPesquisa']) {
     const s = `LoopEcommerceAfiliadoAppSP.${m}`;
     const fora = comVendedor(false);
     fora.deps.assinar = (async () => 'assinado') as never;
@@ -473,6 +473,23 @@ test('cliente na mesa é público e só passa com token ou sessão no formato ce
   const semLicenca = montar(['LoopPortal']);
   assert.equal((await chamar('doMesa', { token }, semLicenca.deps)).status, 403);
   assert.equal(semLicenca.chamadas.length, 0);
+});
+
+test('pesquisa de pós-venda do cliente é pública e só passa com token no formato certo', () => {
+  const token = 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_abcde';
+  for (const m of ['doPesquisa', 'doResponder']) {
+    const regra = regraDoServico(`LoopEcommercePesquisaSP.${m}`);
+    assert.equal(regra?.acesso, 'PUBLICO', m);
+    assert.equal(regra?.produto, 'LoopEcommerce', m);
+    assert.equal(regra?.conferir?.({ token }), null, m);
+    for (const ruim of ['', 'curto', token + 'x', "' OR 1=1 --aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", [token], null, undefined]) {
+      const motivo = regra?.conferir?.({ token: ruim });
+      assert.ok(motivo, `${m} ${JSON.stringify(ruim)}`);
+      if (typeof ruim === 'string' && ruim) assert.ok(!motivo.includes(ruim));
+    }
+  }
+  assert.equal(regraDoServico('LoopEcommercePesquisaSP.doListar'), undefined);
+  assert.equal(regraDoServico('LoopEcommercePosVendaSP.doModelos'), undefined);
 });
 
 test('SAC do afiliado: gestor no app como vendedor logado; tela da equipe nunca pelo gateway', async () => {

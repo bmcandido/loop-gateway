@@ -73,6 +73,15 @@ const publicoComanda = (campo: 'token' | 'sessao', formato: RegExp): RegraServic
 const comandaToken = publicoComanda('token', /^[A-Za-z0-9]{16,64}$/);
 const comandaSessao = publicoComanda('sessao', /^[A-Za-z0-9_-]{43}$/);
 
+/**
+ * Pesquisa de pós-venda do cliente (link de uso único do e-mail), sem login. O Add-on acha o convite só pelo hash do
+ * token; fora do formato, nem chega ao Sankhya do cliente.
+ */
+const pesquisaToken: RegraServico = {
+  ...publicoEcommerce,
+  conferir: (corpo) => (typeof corpo.token === 'string' && /^[A-Za-z0-9_-]{43}$/.test(corpo.token) ? null : 'token da pesquisa inválido'),
+};
+
 export const SERVICOS: Readonly<Record<string, RegraServico>> = Object.freeze({
   'LoopEcommerceComandaSP.doMesa': comandaToken,
   'LoopEcommerceComandaSP.doEntrar': comandaToken,
@@ -82,6 +91,8 @@ export const SERVICOS: Readonly<Record<string, RegraServico>> = Object.freeze({
   'LoopEcommerceComandaSP.doPedir': comandaSessao,
   'LoopEcommerceComandaSP.doDados': comandaSessao,
   'LoopEcommerceComandaSP.doChamar': comandaSessao,
+  'LoopEcommercePesquisaSP.doPesquisa': pesquisaToken,
+  'LoopEcommercePesquisaSP.doResponder': pesquisaToken,
 
   'LoopPaymentLinkPublicoSP.doAbrirLink': publicoLink,
   // Ícone ao publicar: o site ainda não tem link aberto, e a resposta traz só imagens que ele já mostra.
@@ -499,6 +510,10 @@ const METODOS_AFILIADO: ReadonlySet<string> = new Set([
   'LoopEcommerceAfiliadoAppSP.doSacAnexo',
   'LoopEcommerceAfiliadoAppSP.doRegistrarPush',
   'LoopEcommerceAfiliadoAppSP.doRemoverPush',
+  // Pesquisa de pós-venda dos pedidos dos parceiros do afiliado (aviso no app).
+  'LoopEcommerceAfiliadoAppSP.doPesquisasPendentes',
+  'LoopEcommerceAfiliadoAppSP.doPesquisa',
+  'LoopEcommerceAfiliadoAppSP.doResponderPesquisa',
 ]);
 
 /** Catálogo e miniaturas: do vendedor ou, com contextoAfiliado, do afiliado (o Add-on recusa quem não tem o vínculo). */
